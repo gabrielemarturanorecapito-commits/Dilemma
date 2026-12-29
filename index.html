@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3021B8">
+<title>Dilemma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Literata:opsz,wght@7..72,400;7..72,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#ECEBF7; --sheet:#FFFFFF; --ink:#19153D; --soft:#57527A; --line:#C9C5E6;
+  --cobalt:#3021B8; --alert:#A8123E;
+  --l1:#FFDB57; --l2:#FFA9CB; --l3:#86E3D3; --l4:#FFBB7A; --l5:#C9B8FF;
+  --ui:'Atkinson Hyperlegible',system-ui,sans-serif; --text:'Literata',Georgia,serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:17px/1.5 var(--ui);padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+.wrap{max-width:680px;margin:0 auto;padding:0 18px}
+header{background:var(--cobalt);color:#fff;padding-top:calc(26px + env(safe-area-inset-top))}
+h1{font:700 clamp(46px,15vw,76px)/1 var(--text);letter-spacing:-.03em;margin:0}
+h1 i{font-style:normal;color:var(--l1)}
+.def{font:400 18px/1.45 var(--text);margin:10px 0 24px;color:#E6E2FF}
+nav{display:flex;gap:6px}
+nav button{flex:1;border:0;border-radius:14px 14px 0 0;min-height:50px;padding:10px 4px;font:700 17px var(--ui);color:var(--ink);background:var(--l5);cursor:pointer}
+nav button:nth-child(1){background:var(--l1)}
+nav button:nth-child(2){background:var(--l2)}
+nav button:nth-child(3){background:var(--l3)}
+nav button[aria-selected=true]{background:var(--page)}
+main.wrap{padding-top:24px}
+section[hidden]{display:none}
+.hint{margin:0 0 18px;color:var(--soft)}
+label,.lab{display:block;font-weight:700;margin:18px 0 7px}
+input,textarea{width:100%;font:400 20px/1.45 var(--text);color:var(--ink);background:var(--sheet);border:2px solid var(--line);border-radius:10px;padding:12px 14px}
+textarea{resize:vertical;display:block}
+.btn{font:700 16px/1.2 var(--ui);min-height:48px;padding:10px 16px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.btn.main{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.btn.sm{min-height:44px;padding:8px 12px;font-size:15px}
+.btn.del{border-color:var(--alert);color:var(--alert)}
+.btn.sure{background:var(--alert);color:#fff}
+.btn:active{transform:translateY(1px)}
+button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+header :focus-visible{outline-color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.row .grow{flex:1 1 140px}
+.seg{display:flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg button{flex:1;min-height:46px;border:0;background:transparent;color:var(--ink);font:400 15px var(--ui);padding:6px 2px;cursor:pointer}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff;font-weight:700}
+.count{display:flex;align-items:center;gap:14px}
+.count output{font:700 30px/1 var(--text);min-width:44px;text-align:center}
+.status{min-height:26px;margin:14px 0;color:var(--soft)}
+.status.err{color:var(--alert);font-weight:700}
+/* testo a strati */
+.canvas{background:var(--sheet);border-radius:4px 18px 18px 4px;padding:22px 18px;font:400 23px/1.75 var(--text);overflow-wrap:anywhere}
+.w{cursor:pointer;padding:2px 0;border-bottom:2px dotted var(--line);-webkit-tap-highlight-color:transparent}
+.w:focus-visible{outline:3px solid var(--cobalt)}
+.d1,.d2,.d3,.d4,.d5{padding:2px 0}
+.canvas.busy{opacity:.5;pointer-events:none}
+.w.live{background:var(--cobalt)!important;color:#fff}
+.d1{background:var(--l1)}.d2{background:var(--l2)}.d3{background:var(--l3)}.d4{background:var(--l4)}.d5{background:var(--l5)}
+.w[class*=" d"]{border-bottom-color:transparent}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0;color:var(--soft);font-size:15px}
+.legend b{display:inline-block;width:18px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+details{margin-top:22px;border-top:2px solid var(--line);padding-top:12px}
+summary{font-weight:700;cursor:pointer;min-height:40px;padding:6px 0}
+details p,details li{font:400 18px/1.6 var(--text)}
+details ol{padding-left:26px;margin:6px 0}
+details li{margin-bottom:12px;overflow-wrap:anywhere}
+/* esempi */
+.line{background:var(--sheet);border-radius:4px 14px 14px 4px;border-left:8px solid var(--line);padding:12px 12px 10px;margin-bottom:10px}
+.line.kept{border-left-color:var(--l1)}
+.line textarea{border:0;padding:0;background:transparent;resize:none;overflow:hidden;font-size:21px;border-radius:2px}
+.from{font-size:15px;color:var(--soft);margin:8px 0}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.tools{flex-wrap:nowrap}.tools .btn{min-width:42px;padding:8px 9px}.tools .del{margin-left:auto}
+.tools .btn[aria-pressed=true]{background:var(--l1)}
+/* salvati */
+.saved{background:var(--sheet);border-radius:4px 14px 14px 4px;padding:14px;margin-bottom:10px}
+.saved p{font:400 19px/1.5 var(--text);margin:0 0 4px;overflow-wrap:anywhere}
+.saved small{color:var(--soft);font-size:15px}
+/* scheda */
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:680px;max-height:86vh;max-height:86dvh;background:var(--sheet);color:var(--ink);border-radius:20px 20px 0 0}
+dialog::backdrop{background:rgba(25,21,61,.55)}
+.pop{padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.head h2{font:700 32px/1.15 var(--text);margin:0;overflow-wrap:anywhere}
+.sense{display:block;width:100%;text-align:left;font:400 19px/1.45 var(--text);color:var(--ink);background:var(--page);border:0;border-radius:4px 12px 12px 4px;padding:12px 14px;margin-top:8px;cursor:pointer}
+.sense:active{background:var(--l1)}
+.group{font-weight:700;margin:20px 0 0}
+.check{display:flex;align-items:center;gap:10px;font-weight:400;margin:14px 0 0;min-height:44px}
+.check input{width:22px;height:22px;accent-color:var(--cobalt)}
+footer{color:var(--soft);font-size:15px;margin-top:44px}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px)}}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>di<i>·</i>lem<i>·</i>ma</h1>
+  <p class="def">Due modi di usare un dizionario contro la sua volontà.</p>
+  <nav role="tablist">
+    <button role="tab" data-tab="esp">Espansione</button>
+    <button role="tab" data-tab="ese">Esempi</button>
+    <button role="tab" data-tab="sal">Salvati</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+<section id="esp">
+  <div id="espStart">
+    <p class="hint">Scrivi una frase breve. Poi tocca una parola e sostituiscila con la sua definizione.</p>
+    <label for="seed">Frase di partenza</label>
+    <textarea id="seed" rows="2" placeholder="Il gatto dorme."></textarea>
+    <div class="row"><button class="btn main grow" id="begin">Comincia</button></div>
+  </div>
+  <div id="espWork" hidden>
+    <div class="canvas" id="canvas"></div>
+    <div class="legend" id="legend"></div>
+    <div class="lab">Dizionario</div>
+    <div class="seg" data-seg="esp"></div>
+    <div class="row">
+      <button class="btn main grow" id="rndOne">Parola a caso</button>
+      <button class="btn main grow" id="rndAll">Tutta la frase</button>
+    </div>
+    <p class="status" id="espStatus" aria-live="polite"></p>
+    <div class="row" style="margin-top:0">
+      <button class="btn sm" id="espUndo">Annulla</button>
+      <button class="btn sm" id="espEdit">Correggi testo</button>
+      <button class="btn sm" id="espCopy">Copia</button>
+      <button class="btn sm" id="espSave">Salva</button>
+      <button class="btn sm del" id="espClear">Svuota</button>
+    </div>
+    <details><summary>Tutti i passaggi</summary><ol id="steps"></ol><button class="btn sm" id="stepsCopy">Copia i passaggi</button></details>
+  </div>
+</section>
+
+<section id="ese" hidden>
+  <p class="hint">Pesca frasi d'uso dai dizionari e montale in un racconto.</p>
+  <div class="lab">Dizionario</div>
+  <div class="seg" data-seg="ese"></div>
+  <label for="common">Parola in comune (facoltativa)</label>
+  <input id="common" placeholder="notte" autocomplete="off" autocapitalize="none">
+  <div class="lab">Quante frasi</div>
+  <div class="count"><button class="btn" id="less" aria-label="Una in meno">−</button><output id="num">5</output><button class="btn" id="more" aria-label="Una in più">+</button></div>
+  <div class="row"><button class="btn main grow" id="fish">Pesca</button><button class="btn grow" id="refish">Cambia le non tenute</button></div>
+  <p class="status" id="eseStatus" aria-live="polite"></p>
+  <div id="lines"></div>
+  <div class="row" id="eseTools">
+    <button class="btn sm" id="eseUndo">Annulla</button>
+    <button class="btn sm" id="shuffle">Mescola</button>
+    <button class="btn sm" id="eseCopy">Copia</button>
+    <button class="btn sm" id="eseCopyL">Copia con lemmi</button>
+    <button class="btn sm" id="eseSave">Salva</button>
+    <button class="btn sm del" id="eseClear">Svuota</button>
+  </div>
+  <details id="readBox"><summary>Leggi di seguito</summary><p id="read"></p></details>
+</section>
+
+<section id="sal" hidden>
+  <div id="savedList"></div>
+  <div class="row"><button class="btn sm del" id="savedClear">Svuota i salvati</button></div>
+</section>
+<footer>Fonti: Wikizionario (CC BY-SA) e Dizionario della lingua italiana di Tommaseo e Bellini.</footer>
+</main>
+
+<dialog id="dlg"><div class="pop" id="pop"></div></dialog>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffled = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const uniq = a => [...new Set(a)];
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+// ---------- rete ----------
+const WIKI = 'https://it.wiktionary.org/w/api.php?format=json&origin=*&action=query';
+const TOM = 'https://api.tommaseobellini.it/api';
+const cache = new Map();
+async function getJSON(url, keep) {
+  if (keep && cache.has(url)) return cache.get(url);
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 10000);
+  try {
+    const r = await fetch(url, { signal: c.signal });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    if (keep) cache.set(url, d);
+    return d;
+  } finally { clearTimeout(t); }
+}
+
+// ---------- Wikizionario ----------
+const POS = { sost: 'sostantivo', verb: 'verbo', agg: 'aggettivo', avv: 'avverbio', prep: 'preposizione', cong: 'congiunzione', inter: 'interiezione', pron: 'pronome', art: 'articolo', 'agg num': 'numerale', 'agg poss': 'aggettivo', 'agg dim': 'aggettivo', 'pron poss': 'pronome', 'loc nom': 'locuzione', 'loc verb': 'locuzione' };
+const CATS = 'incategory:"Sostantivi in italiano|Verbi in italiano|Aggettivi in italiano"';
+const INFLECTED = /^(?:(?:prima|seconda|terza)\s+persona|participio\s+(?:passato|presente)|gerundio|plurale\s+(?:di|femminile)|femminile\s+(?:di|plurale|singolare)|maschile\s+(?:di|plurale|singolare)|singolare\s+(?:di|maschile|femminile)|forma\s+flessa|voce\s+(?:verbale\s+)?del\s+verbo|imperativo\s+|congiuntivo\s+|condizionale\s+|indicativo\s+)/i;
+
+function strip(s, title) {
+  let t = s.replace(/<ref[^>]*\/>/gi, '').replace(/<ref[\s\S]*?<\/ref>/gi, '').replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/\{\{\s*pn\s*(?:\|[^{}]*)?\}\}/gi, title)
+    .replace(/\{\{\s*w\s*\|([^{}|]*)(?:\|[^{}]*)?\}\}/gi, '$1');
+  for (let i = 0; i < 6; i++) { const b = t; t = t.replace(/\{\{[^{}]*\}\}/g, ''); if (t === b) break; }
+  return t.replace(/\[\[(?:File|Immagine|Image):[^\]]*\]\]/gi, '').replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, '$1').replace(/\[\[([^\]]*)\]\]/g, '$1')
+    .replace(/\[https?:\S+\s?([^\]]*)\]/g, '$1').replace(/'{2,}/g, '').replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\(\s*\)/g, '').replace(/\s+/g, ' ').replace(/\s+([,.;:!?])/g, '$1').trim();
+}
+const trimEdge = s => s.replace(/^[\s,;:.–—-]+/, '').replace(/[\s,;:–—-]+$/, '');
+
+// Restituisce definizioni, esempi e lemmi a cui rimandano le forme flesse.
+function parseWiki(title, wt) {
+  const out = { title, defs: [], examples: [], lemmas: [] };
+  const start = wt.search(/\{\{-it-\}\}/);
+  if (start < 0) return out;
+  const rest = wt.slice(start), end = rest.slice(1).search(/\n==[^=]/);
+  let pos = null, form = false;
+  const addEx = raw => {
+    const t = trimEdge(strip(raw, title)).replace(/^["“«]|["”»]$/g, '');
+    if (t.split(/\s+/).length >= 4 && t.length <= 260 && !/https?:|ISBN/.test(t)) out.examples.push(finish(t));
+  };
+  for (const line of (end < 0 ? rest : rest.slice(0, end + 1)).split('\n')) {
+    const h = line.match(/^\s*=*\s*\{\{-([a-z ]+)-(?:\|[^}]*)?\}\}/i);
+    if (h) { const k = h[1].toLowerCase(); if (k === 'it') continue; form = / form$/.test(k); pos = POS[k.replace(/ form$/, '')] || null; continue; }
+    if (!pos) continue;
+    let m = line.match(/^#*[*:]+\s*(.+)/);
+    if (m) { if (/^#/.test(line) || /''/.test(m[1])) addEx(m[1]); continue; }
+    m = line.match(/^#+\s*(.+)/);
+    if (!m) continue;
+    let raw = m[1];
+    if (form || INFLECTED.test(strip(raw, title))) {
+      const links = [...raw.matchAll(/\[\[([^\]|#]+)/g)].map(x => x[1].trim());
+      const last = links.pop() || (strip(raw, title).match(/(?:di|verbo)\s+([a-zàèéìòù]+)[.;]?$/i) || [])[1];
+      if (last && norm(last) !== norm(title)) out.lemmas.push(last);
+      continue;
+    }
+    // frasi in corsivo dentro la riga della definizione: sono esempi
+    raw = raw.replace(/(^|[^'])''([^'](?:[^']|'(?!'))*(?:'''[^']+'''(?:[^']|'(?!'))*)*)''(?!')/g, (all, a, x) => {
+      if (strip(x, title).split(/\s+/).length < 4) return all;
+      addEx(x); return a;
+    });
+    const d = trimEdge(strip(raw, title)).replace(/^\([^)]{0,60}\)\s*/, '');
+    if (d.length > 3 && /[a-zàèéìòù]{3}/i.test(d)) out.defs.push({ text: d.replace(/\.$/, ''), pos });
+  }
+  out.defs = out.defs.filter((d, i, a) => a.findIndex(x => x.text === d.text) === i);
+  out.examples = uniq(out.examples); out.lemmas = uniq(out.lemmas);
+  return out;
+}
+function finish(s) { s = cap(s.trim()); return /[.!?…]$/.test(s) ? s : s + '.'; }
+
+function readPages(d) {
+  return Object.values((d.query && d.query.pages) || {}).filter(p => p.revisions).map(p => {
+    const r = p.revisions[0], s = r.slots && r.slots.main;
+    return parseWiki(p.title, (s && (s['*'] || s.content)) || r['*'] || '');
+  });
+}
+const REV = '&prop=revisions&rvprop=content&rvslots=main';
+const wikiTitles = async titles => titles.length ? readPages(await getJSON(`${WIKI}${REV}&titles=${encodeURIComponent(titles.slice(0, 50).join('|'))}`, true)) : [];
+
+async function wikiSearch(word) {
+  const q = (word ? word + ' ' : '') + CATS;
+  const pages = readPages(await getJSON(`${WIKI}${REV}&generator=search&gsrnamespace=0&gsrlimit=50&gsrsort=random&gsrsearch=${encodeURIComponent(q)}`));
+  if (pages.length || word) return pages;
+  // ripiego: due lettere a caso dentro una categoria
+  const cat = pick(['Sostantivi', 'Verbi', 'Aggettivi']) + ' in italiano';
+  return readPages(await getJSON(`${WIKI}${REV}&generator=categorymembers&gcmnamespace=0&gcmlimit=50&gcmtitle=${encodeURIComponent('Categoria:' + cat)}&gcmstartsortkeyprefix=${pick([...'abcdfglmnprstv'])}${pick([...'aeiou'])}`));
+}
+
+// Possibili lemmi quando la forma flessa non ha una pagina propria.
+function guesses(w) {
+  const out = [], add = (re, ...ends) => { if (re.test(w)) for (const e of ends) out.push(w.replace(re, e)); };
+  add(/ando$/, 'are'); add(/endo$/, 'ere', 'ire');
+  add(/at[oaei]$/, 'are'); add(/ut[oaei]$/, 'ere', 'ire'); add(/it[oaei]$/, 'ire');
+  add(/(?:avo|avi|ava|avamo|avate|avano)$/, 'are'); add(/(?:evo|evi|eva|evamo|evate|evano)$/, 'ere'); add(/(?:ivo|ivi|iva|ivamo|ivate|ivano)$/, 'ire');
+  add(/(?:erò|erai|erà|eremo|erete|eranno|erei|eresti|erebbe|erebbero)$/, 'are', 'ere'); add(/(?:irò|irai|irà|iremo|irete|iranno|irei|irebbe)$/, 'ire');
+  add(/(?:ai|ò|arono|asti|ammo|asse|assi|assero)$/, 'are'); add(/(?:ei|é|erono|etti|ette|ettero|esse|essi|essero)$/, 'ere'); add(/(?:ii|ì|irono|isse|issi|issero|isco|isci|isce|iscono)$/, 'ire');
+  add(/(?:iamo|ate)$/, 'are', 'ere', 'ire'); add(/ano$/, 'are', 'ere', 'ire'); add(/ono$/, 'ere', 'ire'); add(/ete$/, 'ere'); add(/ite$/, 'ire');
+  add(/(?:ar|er|ir)(?:mi|ti|si|ci|vi|lo|la|li|le|ne)$/, w.replace(/(ar|er|ir)..$/, '$1e').slice(-3));
+  add(/chi$/, 'co', 'ca', 'care'); add(/ghi$/, 'go', 'ga', 'gare'); add(/che$/, 'ca'); add(/ghe$/, 'ga');
+  add(/i$/, 'o', 'e', 'a', 'io', 'are', 'ere', 'ire'); add(/e$/, 'a', 'o', 'ere', 'ire'); add(/a$/, 'o', 'are', 'ere', 'ire'); add(/o$/, 'are', 'ere', 'ire');
+  add(/issim[oaei]$/, 'o', 'e');
+  return uniq(out).filter(x => x !== w && x.length > 2).slice(0, 40);
+}
+
+async function wikiEntries(word) {
+  const w = word.toLowerCase();
+  let pages = await wikiTitles([w]);
+  let good = pages.filter(p => p.defs.length), lem = pages.flatMap(p => p.lemmas);
+  if (!good.length && !lem.length) {
+    const g = guesses(w);
+    const all = (await wikiTitles(g)).filter(p => p.defs.length);
+    all.sort((a, b) => g.indexOf(a.title) - g.indexOf(b.title));
+    return all.slice(0, 2);
+  }
+  lem = uniq(lem).filter(x => norm(x) !== norm(w));
+  if (lem.length) good = good.concat((await wikiTitles(lem)).filter(p => p.defs.length));
+  return good;
+}
+
+// ---------- Tommaseo-Bellini ----------
+const ENT = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ', agrave: 'à', egrave: 'è', eacute: 'é', igrave: 'ì', ograve: 'ò', ugrave: 'ù', Egrave: 'È', laquo: '«', raquo: '»', rsquo: '’', ndash: '–', mdash: '—' };
+function plain(html) {
+  return html.replace(/<[^>]+>/g, ' ')
+    .replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n))
+    .replace(/&(\w+);/g, (m, n) => ENT[n] || m).replace(/\s+/g, ' ').replace(/ ([.,;:!?)\]])/g, '$1').trim();
+}
+const blocks = html => html.split(/<\/(?:p|div|li|h\d)>|<br\s*\/?>/i).map(plain).filter(Boolean);
+const MARK = /(?:^|[\s.\]])(S\.\s?(?:com\.\s?)?[mf]\.|Sost\.|V\.\s?(?:a\.|n\.|att\.|intr\.|rifl\.|recipr\.|impers\.)|Agg\.|Add\.|Avv\.|Prep\.|Cong\.)/;
+const LEAD = /^(?:\s|[,;:.\-–—†‖|*]|\[[^\]]{0,25}\]|\([^)]{0,40}\)|(?:e )?(?:S\.|Sost\.|Agg\.|Add\.|V\.)\s?(?:[mfan]\.)?|(?:ass|pass|com|pl|sing|partic|superl|dim|att|T|M)\.|(?:Fig|Fam|Trasl|Per simil|Per estens|Ass|N\. pass|Mil|Mus|Mar|Med|Bot)\.)+/;
+
+function cutDef(rest) {
+  rest = rest.replace(LEAD, '');
+  for (let i = 0; i < 3; i++) rest = rest.replace(/^(?:Dal(?:l[ao'’])?\s|Da\s|Voce\s|Aff\.\s|Lat\.|Gr\.|T\.\s)[^\[\(]*?[A-Za-zàèéìòù]{4,}\.\s+(?=[A-ZÈÀ\[(])/, '').replace(LEAD, '');
+  const stops = [/\s?[\[(]/, /\.\s+(?=[A-ZÈÀ][A-Za-zàèéìòù]{0,9}\.\s?(?:[A-Z][A-Za-z]{0,9}\.|\d))/, /\s(?=[A-ZÈÀ][a-z]{0,8}\.\s(?:[A-Z][a-z]{0,8}\.\s)?\d)/, /[.:]\s+(?=[A-ZÈÀ‖†\-–—])/];
+  let cut = rest.length;
+  for (const re of stops) { const m = rest.match(re); if (m && m.index < cut) cut = m.index; }
+  const d = trimEdge(rest.slice(0, cut)).replace(/\.$/, '');
+  return d.length < 8 || d.length > 320 || !/[a-zàèéìòù]{3}/.test(d) || /^(?:V|Vedi)\b/.test(d) || /\d/.test(d) ? null : d;
+}
+function tomSenses(html) {
+  let parts = blocks(html);
+  const whole = parts.join(' '), m = whole.slice(0, 400).match(MARK);
+  if (!m) return [];
+  const pos = /^S/.test(m[1]) ? 'sostantivo' : /^V/.test(m[1]) ? 'verbo' : /^A(?:gg|dd)/.test(m[1]) ? 'aggettivo' : '';
+  const body = whole.slice(m.index + m[0].length), pieces = [];
+  // accezioni numerate in sequenza: 2. 3. 4. …
+  let from = 0;
+  for (let n = 2; n < 60; n++) {
+    const r = new RegExp('[.)\\]»]\\s+' + n + '\\.\\s+(?=[†‖\\[(A-ZÈÀ])', 'g'); r.lastIndex = from;
+    const k = r.exec(body); if (!k) break;
+    pieces.push(body.slice(from, k.index + 1)); from = k.index + k[0].length;
+  }
+  pieces.push(body.slice(from));
+  return uniq(pieces.map(cutDef).filter(Boolean)).slice(0, 14).map(text => ({ text, pos }));
+}
+
+// Tiene solo le frasi che usano davvero il lemma: le definizioni di solito non lo contengono.
+const META = /^(?:Dicesi|Dicevasi|Si dice|Vale|Per |Detto|Dett|Termine|Voce|Fig|Modo|Onde |Nel signif|Lo stesso|Vedi|Aff|Quasi|Forma|Usat|Dim|Accr|Nome|Contr|Così |E in |Nel fig|Anche )/;
+function tomExamples(html, lemma) {
+  const st = stem(norm(firstWord(lemma)));
+  if (st.length < 3) return [];
+  let t = blocks(html).join(' ¶ ');
+  const m = t.slice(0, 400).match(MARK); if (m) t = t.slice(m.index + m[0].length);
+  t = t.replace(/\[[^\]]*\]|\([^)]*\)|[†‖*|]/g, ' ¶ ')
+    .replace(/(?:\b[A-ZÈ][A-Za-zàèéìòù]{0,9}\.\s*(?=[A-Z\d¶]))+(?:\s*[\dIVXLC]+[.,]?)*/g, (x, i, s) => (x.match(/\./g).length > 1 || /\d/.test(x)) ? ' ¶ ' : x)
+    .replace(/\b\d+[.,]?/g, ' ¶ ')
+    .replace(/([.!?])\s+(?=[A-ZÈÀ«"])/g, '$1 ¶ ').replace(/\s[–—]\s/g, ' ¶ ');
+  return uniq(t.split('¶').map(s => trimEdge(s).trim()).filter(s => {
+    const n = s.split(/\s+/).length;
+    return n >= 4 && n <= 42 && /^[A-ZÈÀ«"]/.test(s) && !META.test(s) && !/\b[A-Za-z]{1,6}\.\s*\S/.test(s.replace(/[.!?]$/, '')) && !/\b\w+(?:us|um|ibus|orum|arum|untur)\b/.test(s)
+      && words(s).some(w => norm(w).startsWith(st));
+  }).map(finish));
+}
+const words = s => s.match(/[A-Za-zÀ-ÿ]+/g) || [];
+const firstWord = l => (words(l || '').find(w => w.length > 1)) || '';
+function stem(w) { const s = w.replace(/(?:are|ere|ire|arsi|ersi|irsi)$/, ''); if (s !== w && s.length >= 3) return s; return w.length > 4 ? w.replace(/[aeiou]$/, '') : w; }
+
+const itemId = o => { const k = Object.keys(o || {}).find(k => /^(?:item_?)?id$/i.test(k)); return k ? o[k] : null; };
+const itemLemma = o => { const k = Object.keys(o || {}).find(k => /^(?:lemma|headword|value|title)$/i.test(k)); return k ? plain(String(o[k])) : ''; };
+const lemmaOf = async id => { const d = await getJSON(`${TOM}/item/${id}`, true); return itemLemma(d.item || d); };
+const tomText = async id => (await getJSON(`${TOM}/text?id=${id}&html=true`, true)).text || '';
+const isLemma = (l, w) => words(norm(l)).filter(x => x !== 'e' && x !== 'o').includes(norm(w));
+
+let tomMax = 0;
+async function getTomMax() {
+  if (tomMax) return tomMax;
+  tomMax = +store.get('tommaseo-max', 0) || 0;
+  if (tomMax) return tomMax;
+  let lo = 1000, hi = 400000;
+  while (hi - lo > 500) { const mid = (lo + hi) >> 1; const d = await getJSON(`${TOM}/items?Page=${mid}&Size=1`); if (d.items && d.items.length) lo = mid; else hi = mid; }
+  store.set('tommaseo-max', lo);
+  return tomMax = lo;
+}
+async function tomFind(word) {
+  const w = word.toLowerCase();
+  let near = false;
+  try {
+    const d = await getJSON(`${TOM}/items?Page=1&Size=40&Value=${encodeURIComponent(w)}`, true);
+    const list = d.items || [];
+    near = list.some(i => norm(itemLemma(i)).includes(norm(w)));
+    const hit = list.filter(i => itemId(i) != null && isLemma(itemLemma(i), w));
+    if (hit.length) return hit.slice(0, 4).map(i => ({ id: itemId(i), lemma: itemLemma(i) }));
+  } catch (e) {}
+  if (near) return [];
+  // ripiego: ricerca alfabetica tra le voci
+  let lo = 1, hi = await getTomMax();
+  const key = norm(w);
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1; let l = '';
+    for (let k = 0; k < 3 && !l; k++) l = norm(firstWord(await lemmaOf(mid + k).catch(() => '')));
+    if (l && l < key) lo = mid; else hi = mid;
+  }
+  const ids = Array.from({ length: 13 }, (_, i) => lo - 5 + i).filter(i => i > 0);
+  const got = await Promise.all(ids.map(async id => ({ id, lemma: await lemmaOf(id).catch(() => '') })));
+  return got.filter(g => isLemma(g.lemma, w)).slice(0, 4);
+}
+async function tomEntry(word) {
+  const items = await tomFind(word);
+  return Promise.all(items.map(async i => ({ title: word.toLowerCase(), lemma: i.lemma, html: await tomText(i.id) })));
+}
+
+// ---------- ricerca per le due modalità ----------
+const NAMES = { wiki: 'Wikizionario', tom: 'Tommaseo' };
+const list = src => src === 'all' ? ['wiki', 'tom'] : [src];
+
+async function lookup(word, src) {
+  const res = { groups: [], failed: [] };
+  let wiki = [];
+  try { wiki = await wikiEntries(word); } catch (e) { res.failed.push('wiki'); }
+  if (src !== 'tom') for (const p of wiki) res.groups.push({ src: 'wiki', lemma: p.title, defs: p.defs });
+  if (src !== 'wiki') {
+    try {
+      const lemmas = wiki.length ? uniq(wiki.map(p => p.title)).slice(0, 3) : [word];
+      for (const l of await Promise.all(lemmas.map(tomEntry))) for (const e of l) {
+        const defs = tomSenses(e.html); if (defs.length) res.groups.push({ src: 'tom', lemma: e.title, defs });
+      }
+    } catch (e) { res.failed.push('tom'); }
+    if (src === 'tom') res.failed = res.failed.filter(f => f === 'tom');
+  }
+  return res;
+}
+
+const pools = { wiki: [], tom: [] };
+async function drawFrom(src, word) {
+  const has = s => { const st = stem(norm(word)); return words(s).some(w => { w = norm(w); return w.startsWith(st) && w.length <= word.length + 2; }); };
+  if (word) {
+    const out = [];
+    if (src === 'wiki') {
+      const pages = (await Promise.all([wikiSearch(word), wikiTitles([word.toLowerCase()])])).flat();
+      for (const p of pages) for (const text of p.examples) if (has(text)) out.push({ text, lemma: p.title, src });
+    } else for (const e of await tomEntry(word)) for (const text of tomExamples(e.html, e.lemma)) out.push({ text, lemma: e.title, src });
+    return out;
+  }
+  if (pools[src].length < 6) {
+    if (src === 'wiki') for (const p of (await Promise.all([wikiSearch(), wikiSearch()])).flat()) for (const text of shuffled(p.examples).slice(0, 2)) pools.wiki.push({ text, lemma: p.title, src });
+    else {
+      const max = await getTomMax(); let ok = 0;
+      await Promise.all(Array.from({ length: 14 }, async () => {
+        try {
+          const id = 50 + Math.floor(Math.random() * (max - 50)), lemma = await lemmaOf(id), html = await tomText(id); ok++;
+          for (const text of shuffled(tomExamples(html, lemma)).slice(0, 2)) pools.tom.push({ text, lemma: firstWord(lemma).toLowerCase(), src });
+        } catch (e) {}
+      }));
+      if (!ok) throw new Error('nessuna risposta');
+    }
+    pools[src] = shuffled(pools[src].filter((x, i, a) => a.findIndex(y => y.text === x.text) === i));
+  }
+  return pools[src].splice(0);
+}
+async function draw(n, src, word, used) {
+  const got = [], failed = new Set(), seen = new Set(used), srcs = list(src);
+  for (let round = 0; round < (word ? 1 : 5) && got.length < n; round++) {
+    const batches = await Promise.all(srcs.map(async s => { try { return await drawFrom(s, word); } catch (e) { failed.add(s); return []; } }));
+    const q = batches.map(shuffled);
+    // un dizionario alla volta, così nessuno dei due copre l'altro
+    while (got.length < n && q.some(b => b.length)) for (const b of q) {
+      const x = b.pop(); if (x && got.length < n && !seen.has(x.text)) { seen.add(x.text); got.push(x); }
+    }
+    if (!word) for (const b of q) for (const x of b) pools[x.src].push(x);
+    if (failed.size === srcs.length) break;
+  }
+  return { got, failed: [...failed] };
+}
+
+// ---------- memoria ----------
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('dilemma-' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('dilemma-' + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+};
+const state = Object.assign({ tab: 'esp', espSrc: 'all', eseSrc: 'all', n: 5, short: true, steps: [], lines: [], word: '' }, store.get('stato', {}));
+const persist = () => store.set('stato', state);
+function status(id, msg, err) { $(id).textContent = msg || ''; $(id).classList.toggle('err', !!err); }
+async function copy(text, id) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const t = el('textarea'); t.value = text; document.body.append(t); t.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (x) {} t.remove();
+    if (!ok) return status(id, 'Copia non riuscita: seleziona il testo a mano.', true);
+  }
+  status(id, 'Copiato.');
+}
+// Cancellazioni definitive: due tocchi.
+function twice(btn, fn) {
+  const name = btn.textContent; let t;
+  btn.onclick = () => {
+    if (btn.classList.contains('sure')) { clearTimeout(t); btn.classList.remove('sure'); btn.textContent = name; fn(); return; }
+    btn.classList.add('sure'); btn.textContent = 'Sicuro?';
+    t = setTimeout(() => { btn.classList.remove('sure'); btn.textContent = name; }, 3000);
+  };
+}
+function failText(f) { return f.map(x => NAMES[x]).join(' e ') + (f.length > 1 ? ' non rispondono' : ' non risponde'); }
+
+// ---------- Espansione ----------
+const STOP = new Set('il lo la i gli le un uno una l d di a da in con su per tra fra del dello della dei degli delle dell al allo alla ai agli alle all dal dallo dalla dai dagli dalle dall nel nello nella nei negli nelle nell sul sullo sulla sui sugli sulle sull col coi e ed o od ma se che chi cui non né anche come più meno si mi ti ci vi ne lo me te è sono sei siamo siete era erano ha ho hai hanno essere avere questo questa questi queste quello quella quelli quelle quel quei suo sua suoi sue mio mia tuo tua io tu lui lei noi voi loro qualcosa qualcuno cui quale quali ogni molto poco'.split(' '));
+const tokenize = (t, d) => (t.match(/[A-Za-zÀ-ÿ]+['’]?|[^A-Za-zÀ-ÿ]+/g) || []).map(x => ({ t: x, d, w: /^[A-Za-zÀ-ÿ]/.test(x) ? 1 : 0 }));
+const textOf = toks => toks.map(x => x.t).join('');
+const current = () => state.steps[state.steps.length - 1] || [];
+const isContent = x => x.w && x.t.length > 2 && !/['’]$/.test(x.t) && !STOP.has(x.t.toLowerCase());
+function pushStep(toks) { state.steps.push(toks); if (state.steps.length > 80) state.steps.splice(1, 1); persist(); renderEsp(); }
+
+function shape(def, short) {
+  let d = def.replace(/\s*\([^)]*\)/g, '').trim();
+  if (short) { const m = d.match(/^(.{12,}?)[;:,.](?=\s)/); if (m && m[1].split(/\s+/).length >= 3) d = m[1]; }
+  d = trimEdge(d).replace(/\.$/, '');
+  return /^[A-ZÀ-Þ][a-zà-ÿ'’\s]/.test(d) ? d.charAt(0).toLowerCase() + d.slice(1) : d;
+}
+function swap(toks, i, def) {
+  const old = toks[i], first = !toks.slice(0, i).some(x => x.w) || /[.!?…]\s*$/.test(textOf(toks.slice(0, i)));
+  const text = first && /^[A-ZÀ-Þ]/.test(old.t) ? cap(def) : def;
+  return [...toks.slice(0, i), ...tokenize(text, old.d + 1), ...toks.slice(i + 1)];
+}
+const level = d => d ? ' d' + ((d - 1) % 5 + 1) : '';
+
+function renderEsp() {
+  const on = state.steps.length > 0;
+  $('espStart').hidden = on; $('espWork').hidden = !on;
+  if (!on) return;
+  const toks = current(), box = $('canvas'); box.textContent = '';
+  toks.forEach((x, i) => {
+    if (x.w) { const b = el('span', 'w' + level(x.d), x.t); b.tabIndex = 0; b.setAttribute('role', 'button'); b.onclick = () => { if (!espBusy) openWord(i); }; b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.click(); } }; box.append(b); }
+    else { const a = toks[i - 1], z = toks[i + 1], same = a && z && a.d && a.d === x.d && z.d === x.d; box.append(same ? el('span', level(x.d).trim(), x.t) : document.createTextNode(x.t)); }
+  });
+  if (!toks.length) box.append(el('span', 'hint', 'Il testo è vuoto. Premi Annulla o Svuota.'));
+  const lg = $('legend'); lg.textContent = '';
+  uniq(toks.map(x => x.d)).filter(Boolean).sort((a, b) => a - b).forEach(d => { const s = el('span'); s.append(el('b', level(d).trim()), `strato ${d}`); lg.append(s); });
+  lg.append(el('span', '', `${toks.filter(x => x.w).length} parole`));
+  $('espUndo').disabled = state.steps.length < 2;
+  const ol = $('steps'); ol.textContent = ''; state.steps.forEach(s => ol.append(el('li', '', textOf(s))));
+}
+
+let ticket = 0;
+function closeDlg() { ticket++; $('dlg').close(); }
+$('dlg').addEventListener('click', e => { if (e.target === $('dlg')) closeDlg(); });
+$('dlg').addEventListener('close', () => { ticket++; document.querySelectorAll('.live').forEach(x => x.classList.remove('live')); });
+function popHead(title) {
+  const p = $('pop'); p.textContent = '';
+  const h = el('div', 'head'), c = el('button', 'btn sm', 'Chiudi'); c.onclick = closeDlg;
+  h.append(el('h2', '', title), c); p.append(h);
+  if (!$('dlg').open) $('dlg').showModal();
+  $('dlg').scrollTop = 0;
+  return p;
+}
+async function openWord(i) {
+  const toks = current(), tok = toks[i], word = tok.t.replace(/['’]$/, ''), my = ++ticket;
+  const p = popHead(word);
+  const live = $('canvas').querySelectorAll('.w')[toks.slice(0, i).filter(x => x.w).length]; if (live) live.classList.add('live');
+  const lab = el('label', 'check'), ck = el('input'); ck.type = 'checkbox'; ck.checked = state.short; lab.append(ck, 'Solo la prima parte della definizione');
+  const msg = el('p', 'status', 'Cerco le definizioni…'), out = el('div');
+  const row = el('div', 'row'), inp = el('input'), ok = el('button', 'btn sm', 'Cambia parola'), del = el('button', 'btn sm del', 'Elimina parola');
+  inp.value = tok.t; inp.setAttribute('aria-label', 'Correggi la parola');
+  ok.onclick = () => { const v = inp.value.trim(); if (!v) return; const n = [...toks.slice(0, i), ...tokenize(v, tok.d), ...toks.slice(i + 1)]; closeDlg(); pushStep(n); };
+  del.onclick = () => { const n = toks.slice(); n.splice(i, 1); if (n[i] && !n[i].w && /^\s/.test(n[i].t)) n[i] = { ...n[i], t: (i === 0 ? n[i].t.trimStart() : n[i].t.replace(/^\s+/, '')) }; closeDlg(); pushStep(tidy(n)); };
+  row.append(ok, del);
+  p.append(lab, msg, out, el('div', 'group', 'Correggi a mano'), inp, row); inp.style.marginTop = '8px';
+  const r = await lookup(word, state.espSrc);
+  if (my !== ticket) return;
+  const total = r.groups.reduce((n, g) => n + g.defs.length, 0);
+  msg.textContent = r.failed.length ? failText(r.failed) + '. Riprova tra poco.' : total ? 'Tocca la definizione da innestare.' : 'Nessuna definizione trovata. Puoi correggere la parola a mano.';
+  msg.classList.toggle('err', r.failed.length > 0);
+  const paint = () => {
+    out.textContent = '';
+    for (const g of r.groups) {
+      out.append(el('div', 'group', `${g.lemma}, ${NAMES[g.src]}`));
+      for (const d of g.defs) { const t = shape(d.text, state.short), b = el('button', 'sense', t); b.onclick = () => { closeDlg(); pushStep(swap(toks, i, t)); status('espStatus', ''); }; out.append(b); }
+    }
+  };
+  ck.onchange = () => { state.short = ck.checked; persist(); paint(); };
+  paint();
+}
+function tidy(toks) { // ripristina uno spazio tra due parole rimaste attaccate
+  const o = [];
+  for (const x of toks) { const a = o[o.length - 1]; if (a && a.w && x.w && !/['’]$/.test(a.t)) o.push({ t: ' ', d: Math.min(a.d, x.d), w: 0 }); if (x.t) o.push(x); }
+  return o;
+}
+let espBusy = false;
+function setEspBusy(b) { espBusy = b; ['rndOne', 'rndAll', 'espUndo', 'espEdit', 'espClear'].forEach(k => $(k).disabled = b); $('canvas').classList.toggle('busy', b); }
+async function randomExpand(all) {
+  if (espBusy) return;
+  const toks = current(), idx = toks.map((x, i) => isContent(x) ? i : -1).filter(i => i >= 0);
+  if (!idx.length) return status('espStatus', 'Non ci sono parole da espandere.', true);
+  setEspBusy(true); status('espStatus', 'Cerco le definizioni…');
+  const LIMIT = 24, chosen = all ? shuffled(idx).slice(0, LIMIT) : shuffled(idx).slice(0, 5);
+  const repl = new Map(), failed = new Set(); let missing = 0;
+  const one = async i => {
+    const src = state.espSrc === 'all' ? pick(['wiki', 'tom']) : state.espSrc;
+    let r = await lookup(toks[i].t, src).catch(() => ({ groups: [], failed: [src] }));
+    r.failed.forEach(f => failed.add(f));
+    if (!r.groups.length && state.espSrc === 'all') r = await lookup(toks[i].t, src === 'wiki' ? 'tom' : 'wiki').catch(() => ({ groups: [], failed: [] }));
+    const g = r.groups.length && pick(r.groups);
+    if (g) repl.set(i, shape(pick(g.defs).text, state.short)); else missing++;
+  };
+  if (all) for (let k = 0; k < chosen.length; k += 4) await Promise.all(chosen.slice(k, k + 4).map(one));
+  else for (const i of chosen) { await one(i); if (repl.size) break; }
+  setEspBusy(false);
+  if (!repl.size) { renderEsp(); return status('espStatus', failed.size ? failText([...failed]) + '. Riprova tra poco.' : 'Nessuna definizione trovata. Tocca una parola e correggila.', true); }
+  let n = toks; [...repl.keys()].sort((a, b) => b - a).forEach(i => { n = swap(n, i, repl.get(i)); });
+  pushStep(n);
+  const notes = [];
+  if (all && missing) notes.push(missing === 1 ? 'Una parola è rimasta senza definizione.' : `${missing} parole sono rimaste senza definizione.`);
+  if (all && idx.length > LIMIT) notes.push(`Espanse al massimo ${LIMIT} parole per volta.`);
+  if (failed.size) notes.push(failText([...failed]) + '.');
+  status('espStatus', notes.join(' '), failed.size > 0);
+}
+$('begin').onclick = () => { const t = $('seed').value.trim().replace(/\s+/g, ' '); if (!t) return $('seed').focus(); state.steps = []; status('espStatus', ''); pushStep(tokenize(t, 0)); };
+$('rndOne').onclick = () => randomExpand(false);
+$('rndAll').onclick = () => randomExpand(true);
+$('espUndo').onclick = () => { if (state.steps.length > 1) { state.steps.pop(); persist(); renderEsp(); status('espStatus', ''); } };
+$('espCopy').onclick = () => copy(textOf(current()), 'espStatus');
+$('stepsCopy').onclick = () => copy(state.steps.map(textOf).join('\n\n'), 'espStatus');
+$('espEdit').onclick = () => {
+  const p = popHead('Correggi testo'), old = current(), t = el('textarea'), b = el('button', 'btn main', 'Applica'); t.value = textOf(old); t.rows = 9; t.style.margin = '14px 0'; t.setAttribute('aria-label', 'Testo');
+  b.onclick = () => {
+    const n = tokenize(t.value.trim(), 0); let a = 0, z = 0; // i colori restano dove il testo non cambia
+    while (a < n.length && a < old.length && n[a].t === old[a].t) a++;
+    while (z < n.length - a && z < old.length - a && n[n.length - 1 - z].t === old[old.length - 1 - z].t) z++;
+    const d = old[a] ? old[a].d : 0, res = [...old.slice(0, a), ...n.slice(a, n.length - z).map(x => ({ ...x, d })), ...(z ? old.slice(-z) : [])];
+    closeDlg(); if (textOf(res) !== textOf(old)) pushStep(res);
+  };
+  p.append(t, b);
+};
+twice($('espClear'), () => { state.steps = []; $('seed').value = ''; persist(); renderEsp(); });
+
+// ---------- Esempi ----------
+let eseUndo = [];
+const snap = () => { eseUndo.push(JSON.stringify(state.lines)); if (eseUndo.length > 50) eseUndo.shift(); };
+function change(fn) { snap(); fn(); persist(); renderEse(); }
+const grow = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; };
+function refreshRead() { $('read').textContent = state.lines.map(l => l.text.trim()).join(' '); }
+function renderEse() {
+  const box = $('lines'); box.textContent = '';
+  state.lines.forEach((l, i) => {
+    const c = el('div', 'line' + (l.kept ? ' kept' : '')), t = el('textarea'); t.value = l.text; t.rows = 1; t.setAttribute('aria-label', 'Frase ' + (i + 1));
+    let before; t.onfocus = () => { before = JSON.stringify(state.lines); };
+    t.oninput = () => { l.text = t.value; grow(t); persist(); refreshRead(); };
+    t.onchange = () => { if (before) { eseUndo.push(before); before = null; $('eseUndo').disabled = false; } };
+    const tools = el('div', 'tools');
+    const add = (txt, label, fn, dis, cls) => { const b = el('button', 'btn sm ' + (cls || ''), txt); if (label) b.setAttribute('aria-label', label); b.disabled = !!dis; b.onclick = fn; tools.append(b); return b; };
+    add('Tieni', '', () => change(() => { l.kept = !l.kept; })).setAttribute('aria-pressed', !!l.kept);
+    add('↑', 'Sposta su', () => change(() => { [state.lines[i - 1], state.lines[i]] = [l, state.lines[i - 1]]; }), i === 0);
+    add('↓', 'Sposta giù', () => change(() => { [state.lines[i + 1], state.lines[i]] = [l, state.lines[i + 1]]; }), i === state.lines.length - 1);
+    add('Cambia', 'Cambia questa frase', () => fish([i]));
+    add('Elimina', 'Elimina questa frase', () => change(() => { state.lines.splice(i, 1); }), false, 'del');
+    c.append(t, el('div', 'from', `${l.lemma}, ${NAMES[l.src]}`), tools); box.append(c); 
+  });
+  box.querySelectorAll('textarea').forEach(grow);
+  const some = state.lines.length > 0;
+  $('eseTools').hidden = !some && !eseUndo.length; $('readBox').hidden = !some; $('refish').hidden = !some;
+  ['shuffle', 'eseCopy', 'eseCopyL', 'eseSave', 'eseClear'].forEach(k => $(k).disabled = !some);
+  $('eseUndo').disabled = !eseUndo.length;
+  $('num').textContent = state.n; $('less').disabled = state.n <= 1; $('more').disabled = state.n >= 30;
+  refreshRead();
+}
+// slots: posizioni da sostituire. Senza slots aggiunge n frasi in fondo.
+let eseBusy = false;
+async function fish(slots) {
+  if (eseBusy) return;
+  if (slots && !slots.length) return status('eseStatus', 'Tutte le frasi sono tenute.', true);
+  eseBusy = true;
+  document.querySelectorAll('#ese button').forEach(b => b.disabled = true);
+  document.querySelectorAll('#lines textarea').forEach(b => b.disabled = true);
+  status('eseStatus', 'Pesco le frasi…');
+  const n = slots ? slots.length : state.n, word = $('common').value.trim().split(/\s+/)[0];
+  let r;
+  try { r = await draw(n, state.eseSrc, word, state.lines.map(l => l.text)); } catch (e) { r = { got: [], failed: list(state.eseSrc) }; }
+  eseBusy = false;
+  document.querySelectorAll('#ese button').forEach(b => b.disabled = false);
+  if (r.got.length) { snap(); if (slots) r.got.forEach((g, k) => { state.lines[slots[k]] = g; }); else state.lines.push(...r.got); persist(); }
+  renderEse();
+  let m = '';
+  if (!r.got.length) m = r.failed.length ? '' : word ? `Nessun'altra frase con «${word}». Prova una parola più comune.` : 'Nessuna frase trovata. Premi di nuovo.';
+  else if (r.got.length < n) m = `Trovate ${r.got.length} frasi su ${n}.`;
+  if (r.failed.length) m = (m + ' ' + failText(r.failed) + '. Riprova tra poco.').trim();
+  status('eseStatus', m, !r.got.length || r.failed.length > 0);
+}
+$('fish').onclick = () => fish();
+$('refish').onclick = () => fish(state.lines.map((l, i) => l.kept ? -1 : i).filter(i => i >= 0));
+$('common').onkeydown = e => { if (e.key === 'Enter') { e.target.blur(); fish(); } };
+$('common').oninput = e => { state.word = e.target.value; persist(); };
+$('less').onclick = () => { state.n = Math.max(1, state.n - 1); persist(); renderEse(); };
+$('more').onclick = () => { state.n = Math.min(30, state.n + 1); persist(); renderEse(); };
+$('shuffle').onclick = () => change(() => { state.lines = shuffled(state.lines); });
+$('eseUndo').onclick = () => { if (eseUndo.length) { state.lines = JSON.parse(eseUndo.pop()); persist(); renderEse(); } };
+$('eseCopy').onclick = () => copy(state.lines.map(l => l.text.trim()).join('\n'), 'eseStatus');
+$('eseCopyL').onclick = () => copy(state.lines.map(l => `${l.text.trim()} (< ${l.lemma})`).join('\n'), 'eseStatus');
+twice($('eseClear'), () => { change(() => { state.lines = []; }); status('eseStatus', ''); });
+
+// ---------- Salvati ----------
+const saved = () => store.get('salvati', []);
+function save(kind, data, text, id) {
+  const ok = store.set('salvati', [{ id: Date.now(), kind, data, text, when: new Date().toISOString() }, ...saved()]);
+  status(id, ok ? 'Salvato.' : 'Memoria piena: elimina qualche testo salvato.', !ok); renderSaved();
+}
+$('espSave').onclick = () => save('esp', state.steps, textOf(current()), 'espStatus');
+$('eseSave').onclick = () => save('ese', state.lines, state.lines.map(l => l.text.trim()).join('\n'), 'eseStatus');
+function renderSaved() {
+  const box = $('savedList'), l = saved(); box.textContent = '';
+  if (!l.length) box.append(el('p', 'hint', 'Qui trovi i testi salvati da Espansione e da Esempi.'));
+  l.forEach(s => {
+    const c = el('div', 'saved'), r = el('div', 'row'), o = el('button', 'btn sm', 'Apri'), k = el('button', 'btn sm', 'Copia'), d = el('button', 'btn sm del', 'Elimina');
+    const note = el('small', '', `${s.kind === 'esp' ? 'Espansione' : 'Esempi'}, ${new Date(s.when).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}`);
+    c.append(el('p', '', s.text.length > 180 ? s.text.slice(0, 180) + '…' : s.text), note);
+    o.onclick = () => { const data = JSON.parse(JSON.stringify(s.data)); if (s.kind === 'esp') state.steps = data; else { snap(); state.lines = data; } show(s.kind); };
+    note.id = 'n' + s.id; k.onclick = () => copy(s.text, note.id);
+    twice(d, () => { store.set('salvati', saved().filter(x => x.id !== s.id)); renderSaved(); });
+    r.append(o, k, d); c.append(r); box.append(c);
+  });
+  $('savedClear').hidden = !l.length;
+}
+twice($('savedClear'), () => { store.set('salvati', []); renderSaved(); });
+
+// ---------- avvio ----------
+function show(tab) {
+  state.tab = tab; persist();
+  for (const t of ['esp', 'ese', 'sal']) $(t).hidden = t !== tab;
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
+  if (tab === 'esp') renderEsp(); if (tab === 'ese') renderEse(); if (tab === 'sal') renderSaved();
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.tab));
+document.querySelectorAll('.seg').forEach(seg => {
+  const key = seg.dataset.seg + 'Src';
+  for (const [v, t] of [['wiki', 'Wikizionario'], ['tom', 'Tommaseo'], ['all', 'Entrambi']]) {
+    const b = el('button', '', t); b.type = 'button'; b.setAttribute('aria-pressed', state[key] === v);
+    b.onclick = () => { state[key] = v; persist(); [...seg.children].forEach(x => x.setAttribute('aria-pressed', x === b)); }; seg.append(b);
+  }
+});
+$('common').value = state.word || '';
+show(state.tab);
+if (document.fonts) document.fonts.ready.then(() => { if (state.tab === 'ese' && !eseBusy) document.querySelectorAll('#lines textarea').forEach(grow); });
+</script>
+</body>
+</html>
